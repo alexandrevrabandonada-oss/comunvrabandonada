@@ -1,5 +1,13 @@
 # ComunVR — Execução Autônoma do Roadmap
 
+<!-- COMUN_AUTOMATION_RECOVERY_BEGIN -->
+## Aviso de retomada 11/12/2026
+
+O estado ACTIVE e o caminho E:/ abaixo são históricos e **não comprovam execução atual**. O HD foi perdido. Não executar o prompt antigo, que prioriza PR #553 e depende de uma ref local. A única ordem vigente é a seção ativa do roadmap canônico. Recuperar checkout/ref/checkpoint quando possível; se ref local ausente, reconciliar GitHub, issues, SHA, artefatos e evidências antes de reconstruir. Não inventar continuidade. Substituir a configuração de uma única automação existente somente dentro de autorização aplicável; não criar uma segunda. A execução deve retomar a próxima unidade elegível, usar lock/CAS e checkpoint, respeitar cotas e preservar evidência. A autorização antiga não amplia as atuais restrições de push/deploy/produção. Não reativar antes de validar novo caminho, origem Git, escopo e estado recuperável.
+<!-- COMUN_AUTOMATION_RECOVERY_END -->
+
+## Configuração histórica (não executar)
+
 Estado: **ACTIVE**, uma vez por hora; ID `comunvr-execu-o-aut-noma-do-roadmap`.
 Projeto local: `E:/COMUN-SEARCH-CONTEXT-20261015`, Git repository confirmado;
 projectId `fcb5d1eb-7d51-4c73-aab3-fad5c68c0b50`.

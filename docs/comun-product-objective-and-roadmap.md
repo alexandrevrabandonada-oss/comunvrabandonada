@@ -1,5 +1,65 @@
 # Objetivo final e roadmap auditado do COMUN
 
+<!-- COMUN_CANONICAL_ACTIVE_BEGIN v2026-12-11 -->
+## Contrato canônico ativo — retomada de 11/12/2026
+
+**Norma de precedência:** esta seção é o único roadmap operacional. O material abaixo dela é histórico, preservado integralmente para evidência, contratos de produto e rastreabilidade. Não interpretar tarefas antigas ou estados históricos como ordens atuais. Contratos de segurança, consentimento e autorização permanecem válidos. Mudanças estratégicas requerem decisão expressa do proprietário. O checkpoint e as issues registram evidência e execução, não criam roadmaps concorrentes. `AGENTS.md` aponta para esta seção. Uma frente ativa; entregas pequenas dentro de um megaciclo contínuo. Não recomeçar módulos existentes.
+
+### Norte permanente
+
+COMUN é infraestrutura digital comum da vida comunitária: útil para descobrir, conviver, guardar/criar, trocar/cooperar e cuidar/transformar; possibilita organização de base, conhecimento aberto, apoio mútuo, autogestão e continuidade. Usar, participar e organizar são caminhos independentes, não degraus obrigatórios. O núcleo é Volta Redonda, com arquitetura que pode se estender sem duplicar o produto. Não confundir COMUN (plataforma) com COMUN Mídia/VR Abandonada (editorial) nem com SEMEAR/VR 2036 (projetos com governança e dados próprios). Integrações públicas por interfaces definidas; nenhum cruzamento de dados privados por padrão.
+
+A utilidade cotidiana vale por si: informação confiável, ferramentas territoriais, Feirinha, cultura, conhecimento e convivência. Uma necessidade pode, por escolha da pessoa, virar contribuição, tarefa, ação, devolutiva, resultado e memória. Não inferir filiação, consentimento ou obrigação por clique, busca, leitura, formação, acompanhamento de pauta ou contato. Não otimizar tempo de tela, engajamento compulsivo ou perfilamento político. A pessoa mantém saída, revogação e controle da própria exposição.
+
+### DEX — Design de Experiência Exploratória
+
+Referência aprovada em 04/12/2026: inteligência de interfaces de bons jogos, não gamificação superficial. Orientação clara e familiar, liberdade de explorar, descoberta progressiva, curiosidade, feedback imediato, consequências compreensíveis, retomada e autonomia. Conhecimento e capacidade de agir são recompensas naturais. Sem pontos, ranking, streaks, escassez artificial, competição de engajamento, convite coercitivo ou feed infinito compulsivo.
+
+Aplicação transversal: Home oferece entradas pelas intenções/necessidades; busca e mapa apresentam valor antes de filtros avançados; contexto e opções relevantes surgem sob demanda; cada tela explica onde estou, por que importa, o que posso fazer agora e como voltar; ações reversíveis recebem feedback, desfazer/retomar quando possível; conteúdo público e descoberta não exigem login. Login somente no ponto em que a operação exige identidade. Preservar contexto após autenticação, falha de conexão e compartilhamento. Teclado, foco visível, leitor de tela, contraste, zoom 200%, movimento reduzido, mobile e estados vazio/erro/indisponível acessíveis. Nenhuma simulação pode ser confundida com dados reais.
+
+Rubrica de diagnóstico (pesos históricos DEX, não novo gate burocrático): intuitividade 20%; curiosidade/descoberta 15%; acessibilidade 15%; autonomia 10%; continuidade 10%; imersão 10%; experimentação 10%; desempenho 5%; cooperação 5%. Usar nas jornadas e nas mudanças relevantes; não produzir nota sem evidência. Critérios propostos: primeiro valor público sem cadastro; ação principal encontrável por um toque na entrada pertinente; progresso preservado e retorno contextual; nenhum bloqueio grave de acessibilidade nas jornadas afetadas; nenhum vazamento entre sessões. Metas de desempenho de referência: LCP <=2,5 s, INP <=200 ms, CLS <=0,1 no p75 quando houver dados; laboratório não equivale a campo. Não bloquear desenvolvimento por falta de amostra humana; preservar gates de liberação real existentes.
+
+### Sequência de execução (IDs estáveis)
+
+| ID | Entrega | Saída objetiva |
+|---|---|---|
+| R0 | Recuperar o projeto | Clone íntegro, refs/PRs reconciliadas, candidatos recuperados por hash, baseline reproduzível, backup de código testado em outro destino; segredos tratados fora de Git |
+| R1 | Desafogar hospedagem | PoC isolada Cloudflare com Next atual, Auth, proxy/flags, SSR, Server Actions, cache, imagem, PMTiles Range, SEO e custo medido. Sem mudar domínio até aprovação. Se Free incompatível, registrar limite e avaliar alternativa sem reescrever produto |
+| R2 | Estabilizar fundamento | Playwright v3, #587, PWA resiliência e candidatos SQL separados/validados em descartável; backup/restore, CI focal, sem regressão; nenhum bypass de segurança |
+| R3 | Organização de base ponta a ponta | Descobrir problema → entender → relatar/contribuir → acompanhar pauta → assumir/liberar tarefa → resultado/devolutiva/memória; estado privado e acesso público coerentes, E2E sintético de dois perfis |
+| R4 | Utilidade cotidiana | Feirinha, miniapps, observatórios e conhecimento/cultura/convivência conectados por busca, Home, contexto territorial, compartilhamento e retorno; completar o que existe antes de acrescentar módulos |
+| R5 | Formação e estrutura permanente | Escola com recuperação segura antes de ativação; materiais abertos, prática, núcleos voluntários, governança/renovação, sem filiação inferida; experiência acessível mesmo com Escola desligada |
+| R6 | Experiência integrada e distribuição | Auditoria DEX das jornadas reais do produto inteiro, coerência visual e semântica, acessibilidade, orçamento de performance, URLs canônicas, metadados, compartilhamento; SEO público preparado, indexação só de conteúdo autorizado |
+| R7 | Piloto e lançamento | Consolidar P1 #579 e P2 #582 com conteúdo autorizado, consentimento, aparelhos/leitor de tela reais e poucos voluntários quando disponíveis; P3–P5 só com gates próprios; recuperação, moderação, privacidade e lançamento autorizados |
+
+R0 é a frente inicial. R1 e R2 podem trocar a ordem técnica quando necessário para provar o baseline; não criar dois WIPs simultâneos. Bloqueios externos ficam explícitos e permitem selecionar a próxima unidade independente, sem transformar dependência pendente em PASS. A Escola não bloqueia desenvolvimento de Feirinha ou jornada de base sem dependência de seu schema. Não forçar a ativação de módulos privados. Novo escopo entra na caixa de ideias, não no WIP.
+
+### Execução autônoma, antifragmentação e critérios de entrega
+
+- Leia `AGENTS.md`, esta seção, checkpoint, SHA vivo e evidência anterior. Reuse inventários/contratos existentes. Preserve trabalho não commitado; use worktree isolado e lock/CAS se houver concorrência.
+- Escolha uma entrega de maior prioridade elegível. Termine, valide e registre commit/evidência antes de escolher a seguinte; não espere "seguir". Sem repetir testes verdes em SHA incompatível; reutilizar evidência somente se identidade/impacto permitirem. Falha intermitente continua falha até explicada.
+- Testes proporcionais ao diff: unitários/contratos → integração/SQL sintético → browser/E2E e axe → build candidato → smoke. Executar conjunto ampliado quando segurança, schema, runtime, proxy ou fronteiras mudarem. Consolidar CI para poupar cotas; não enfraquecer assertivas. Fixture Auth local; não exigir login manual por ciclo. Revisão humana concentrada em marcos de risco/consentimento, não em cada botão.
+- Definição de pronto técnico: valor perceptível/jornada, estados vazios/erros/retorno, acessibilidade, segurança e regressões pertinentes, commit e checkpoint reproduzível. Diferenciar preparado, testado local, CI, integrado, publicado e validado em campo. Nenhum percentual artificial.
+- Ideias novas: uma linha em seção "Estacionamento de ideias" no roadmap, contendo problema do usuário, ligação ao norte, evidência e custo/dependências. Revisar ao concluir macroentrega. Interromper apenas por risco crítico comprovado, indisponibilidade grave ou autorização estratégica explícita. Evitar refatoração por preferência, módulos duplicados e novas ferramentas de gestão.
+- Autonomia autorizada: leitura, documentação, código e commits locais, testes sintéticos, preparação de migrações e rollback; usar credenciais/conexões já autorizadas sem expor valores. Propor uma autorização única e delimitada para checkpoint remoto em branch não produtiva, sem deploy automático; não presumir que ela já exista. Nunca gravar `.env`, token, backup real ou dados pessoais no repositório público.
+- Produção: nenhum push/merge/deploy, mudança DNS, migration remota, permissão sensível, indexação, publicação real, transferência de dados, nova automação externa ou gasto sem autorização específica ou política previamente aprovada. Não reduzir controles Auth/RLS para facilitar testes. Não substituir reautenticação necessária por acesso inseguro. Reutilizar autorização de uma sessão para o escopo já concedido.
+- Backup: commits versionados não bastam; manter cópia independente de código e refs (bundle verificado/restaurado), pacotes de candidatos, inventário de configurações sem valores e backup real de DB/Storage cifrado conforme autorização; segredos em cofre, jamais em Git. Registrar prova de recuperação antes de declarar resiliência.
+- Ao bloquear uma frente: no máximo duas tentativas equivalentes; registrar causa, artefato, estado e próximo movimento. Se existir trabalho independente, avançar. Quando o ambiente terminar, entregar handoff Codex com caminho, hashes, commits/diffs, comandos comprovados, testes e bloqueios. Nunca alegar execução em background sem agendamento real.
+
+### Estacionamento de ideias
+
+Vazio na retomada. Migrar ideias já documentadas que não sejam dependências das entregas R0–R7 sem duplicá-las. Nenhuma ideia nova altera a frente ativa por padrão.
+
+### Estado inicial reconciliado (11/12/2026)
+
+- GitHub `main`: `1a99cdf207fb5c2327ad45a0d27a3dc2f10765ee`; alias Vercel aponta `dpl_GY631m3DGcg7J7gAtFmbJmCEnnso`, commit de entrega #585 `02cc345e0117e2cd15e49c6f4aa8486f99b29435`. #587 draft/open, não merged; revalidar head na retomada. Supabase Nika ativo; não confundir com SEMEAR.
+- Pacote de 30/11 recuperado; PWA 16/16 simulados, Playwright v3 10/10 mocks históricos; SQL candidatos ainda sem PostgreSQL real; não herdar validação de outro SHA. Escola R0 pendente, P1/P2 dependem de campo, P3–P5 não ativar.
+- Automação antiga aponta `E:/`, ref local e PR #553. Não reativar automaticamente nem criar segunda automação. Reconciliar ou substituir uma única automação após autorização aplicável; nenhum ciclo novo depende de uma ref irrecuperável.
+
+<!-- COMUN_CANONICAL_ACTIVE_END -->
+
+## Histórico preservado — não é fila operacional ativa
+
 ## SOC-D10.L/P1+P2 — inventário de aceite em campo, provas e bloqueios (31/10/2026)
 
 **Estado auditado, sem fingir ensaio humano:** `main` inclui [#585](https://github.com/alexandrevrabandonada-oss/comunvrabandonada/pull/585) em Production **READY**, deployment `dpl_GY631m3DGcg7J7gAtFmbJmCEnnso` no merge SHA `02cc345e0117e2cd15e49c6f4aa8486f99b29435`; 23 workflows aprovados no HEAD certificado, 2 condicionais `SKIPPED`. No período de **1h** consultado o monitor de erros Vercel não exibiu clusters, o que não prova ausência universal de falhas. Tentativas de leitura anônima de `comunsocial.online/comun` e `/comun/explorar` por ferramenta web retornaram URL inacessível, e um segundo cliente HTTP falhou por **DNS no ambiente do auditor**; não concluir que o site esteja offline, que não haja conteúdo publicado ou que suas rotas foram testadas externamente. O navegador conectado também não estava disponível neste contexto. **Sem leitura/escrita de dados privados ou ações em contas reais.**
