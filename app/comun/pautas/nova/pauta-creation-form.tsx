@@ -3,10 +3,7 @@
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
 import type { PublicEvidenceCitationV1 } from "@/lib/comun-public-evidence";
-import {
-  createLowFrictionPautaAction,
-  initialCreatePautaState,
-} from "./actions";
+import { createLowFrictionPautaAction } from "./actions";
 
 import {
   readPautaDraftRevision,
@@ -25,7 +22,7 @@ export function PautaCreationForm({
 }) {
   const [state, action, pending] = useActionState(
     createLowFrictionPautaAction,
-    initialCreatePautaState,
+    { state: "idle" },
   );
   const [question, setQuestion] = useState("");
   const [keepEvidence, setKeepEvidence] = useState(Boolean(evidence));

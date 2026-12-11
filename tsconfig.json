@@ -32,6 +32,7 @@
   },
   "include": [
     "next-env.d.ts",
+    ".cloudflare/types/index.d.ts",
     "**/*.ts",
     "**/*.tsx",
     ".next-s33-2-2-build/types/**/*.ts",

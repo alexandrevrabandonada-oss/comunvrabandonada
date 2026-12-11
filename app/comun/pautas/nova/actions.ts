@@ -22,8 +22,6 @@ export type CreatePautaState =
   | { state: "duplicate"; slug: string }
   | { state: "evidence_changed" };
 
-export const initialCreatePautaState: CreatePautaState = { state: "idle" };
-
 export async function createLowFrictionPautaAction(
   previous: CreatePautaState,
   formData: FormData,

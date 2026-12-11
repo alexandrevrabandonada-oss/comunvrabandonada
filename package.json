@@ -331,33 +331,43 @@
     "seed": "npx supabase db reset",
     "predev": "node scripts/copy-maplibre-worker.mjs",
     "prebuild": "node scripts/copy-maplibre-worker.mjs",
-    "test:maplibre-assets": "node --test scripts/copy-maplibre-worker.node-test.mjs"
+    "test:maplibre-assets": "node --test scripts/copy-maplibre-worker.node-test.mjs",
+    "dev:vinext": "vite dev --port 3001",
+    "build:vinext": "vite build",
+    "start:vinext": "vite preview"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1086.0",
     "@aws-sdk/s3-request-presigner": "3.1086.0",
     "@supabase/ssr": "0.12.2",
     "@supabase/supabase-js": "2.110.5",
+    "@vinext/cloudflare": "1.5.1",
     "clsx": "^2.1.1",
     "lucide-react": "^0.468.0",
     "maplibre-gl": "6.11.2",
     "next": "16.3.8",
     "pg": "^8.16.3",
     "pmtiles": "^4.3.0",
-    "react": "19.2.7",
-    "react-dom": "19.2.7",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-server-dom-webpack": "19.3.1",
     "server-only": "0.0.1",
     "sharp": "0.35.4",
+    "vinext": "1.4.8",
     "zod": "^3.24.1"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.12.1",
+    "@cloudflare/vite-plugin": "2.0.3",
     "@playwright/test": "1.64.1",
     "@types/node": "^20.17.6",
     "@types/pg": "^8.15.5",
     "@types/react": "19.2.17",
     "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "6.3.1",
+    "@vitejs/plugin-rsc": "0.5.41",
     "autoprefixer": "^10.4.20",
+    "cf": "1.1.0",
     "eslint": "9.39.1",
     "eslint-config-next": "16.3.8",
     "parse5": "8.0.1",
@@ -365,11 +375,13 @@
     "shpjs": "^6.2.0",
     "tailwindcss": "^3.4.15",
     "typescript": "^5.6.3",
+    "vite": "8.3.0",
     "vitest": "4.1.11"
   },
   "overrides": {
     "brace-expansion": "1.1.21",
     "postcss": "8.5.25",
     "sharp": "0.35.4"
-  }
+  },
+  "type": "module"
 }
