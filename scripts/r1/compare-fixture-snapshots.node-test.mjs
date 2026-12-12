@@ -1,0 +1,12 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {fields,compareSnapshots} from './compare-fixture-snapshots.mjs';
+const snap=()=>Object.fromEntries(fields.map(f=>[f,0]));
+test('clean restored baseline accepted',()=>assert.equal(compareSnapshots(snap(),snap()).state,'LOCAL_FIXTURE_COUNTS_RESTORED'));
+test('existing seed counts preserved',()=>{const s={...snap(),pautas:2,actions:1};assert.equal(compareSnapshots(s,{...s}).changed.length,0)});
+test('residual identity fails',()=>assert.deepEqual(compareSnapshots(snap(),{...snap(),auth_users:1,fixture_users:1}).changed,['auth_users','fixture_users']));
+test('unexpected deletion fails',()=>assert.deepEqual(compareSnapshots({...snap(),pautas:2},snap()).changed,['pautas']));
+test('baseline with accounts refused',()=>assert.throws(()=>compareSnapshots({...snap(),auth_users:1},snap())));
+test('baseline with stale fixtures refused',()=>assert.throws(()=>compareSnapshots({...snap(),fixture_actions:1},snap())));
+test('missing count refused',()=>{const s=snap();delete s.tasks;assert.throws(()=>compareSnapshots(snap(),s))});
+test('negative count refused',()=>assert.throws(()=>compareSnapshots(snap(),{...snap(),tasks:-1})));
+test('string count refused',()=>assert.throws(()=>compareSnapshots(snap(),{...snap(),tasks:'0'})));
+test('unexpected field refused',()=>assert.throws(()=>compareSnapshots(snap(),{...snap(),extra:0})));
