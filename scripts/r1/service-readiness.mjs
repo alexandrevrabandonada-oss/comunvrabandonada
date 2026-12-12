@@ -1,8 +1,8 @@
 // Read-only, disposable loopback probe. Never logs keys, response bodies or DB URLs.
-import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
-import { localHttp, parseLocalStatus, cleanEnvironment } from './local-boundary.mjs';
+import { localHttp } from './local-boundary.mjs';
+import { readR1Stack } from './stack-context.mjs';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const fail = code => { throw new Error(`COMUN_R1_${code}`); };
@@ -52,13 +52,9 @@ export async function waitForServices(status, { attempts = 8, intervalMs = 3000,
 }
 async function main() {
   if (process.platform !== 'linux' || process.env.COMUN_R1_DISPOSABLE !== '1') fail('DISPOSABLE_LINUX_REQUIRED');
-  const env = cleanEnvironment(process.env);
-  const docker = spawnSync('docker',['context','inspect','--format','{{.Endpoints.docker.Host}}'],{env,encoding:'utf8',timeout:15000});
-  if(docker.status!==0||!/^unix:\/\/\//.test(docker.stdout.trim())) fail('DOCKER_CONTEXT_NOT_LOCAL');
-  const result = spawnSync('supabase',['status','-o','env'],{env,encoding:'utf8',timeout:30000});
-  if (result.status!==0) fail('SUPABASE_LOCAL_STATUS_FAILED');
-  const report = await waitForServices(parseLocalStatus(result.stdout));
-  console.log(JSON.stringify(report));
+  const stack=readR1Stack(process.env);
+  const report=await waitForServices(stack.status);
+  console.log(JSON.stringify({...report,stackBackend:stack.backend}));
   if (report.state !== 'LOCAL_SERVICES_READY') process.exitCode=1;
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

@@ -2,6 +2,7 @@ import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { readSupabaseLocalEnv } from "./ci/read-supabase-local-env.mjs";
+import { readR1Stack, asLegacyStatusText, r1TestEnvironment } from "./r1/stack-context.mjs";
 
 const mode = process.argv[2] || "check";
 process.env.DO_NOT_TRACK = "1";
@@ -79,6 +80,10 @@ export function readLocalStatus({
   platform = process.platform,
   retryReader = readSupabaseLocalEnv,
 } = {}) {
+  if (inherited.COMUN_R1_STACK_BACKEND === "native") {
+    if (platform !== "linux") throw new Error("COMUN_R1_DISPOSABLE_LINUX_REQUIRED");
+    return asLegacyStatusText(readR1Stack(inherited).status);
+  }
   const isWindows = platform === "win32";
   const localProjectId = "COMUM_VR_ABANDONADA";
   const statusEnv = {
@@ -117,6 +122,9 @@ export function readLocalStatus({
 }
 
 function values() {
+  if (process.env.COMUN_R1_STACK_BACKEND === "native") {
+    return r1TestEnvironment(readR1Stack(process.env));
+  }
   const raw = readLocalStatus();
   return buildLocalEnvironment(parseLocalStatus(raw));
 }
