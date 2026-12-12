@@ -3,7 +3,6 @@
 BEGIN TRANSACTION READ ONLY;
 SELECT jsonb_build_object(
   'auth_users', (SELECT count(*) FROM auth.users),
-  'legacy_profiles', (SELECT count(*) FROM public.profiles),
   'member_profiles', (SELECT count(*) FROM public.comun_member_profiles),
   'member_inbox', (SELECT count(*) FROM public.comun_member_inbox),
   'community_audit_log', (SELECT count(*) FROM public.comun_community_audit_log),

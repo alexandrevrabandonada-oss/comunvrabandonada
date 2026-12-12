@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
-export const fields = Object.freeze(['auth_users','legacy_profiles','member_profiles','member_inbox','community_audit_log','community_memberships','pautas','pauta_memberships','pauta_tasks','actions','participations','tasks','assignments','fixture_users','fixture_pautas','fixture_actions']);
+export const fields = Object.freeze(['auth_users','member_profiles','member_inbox','community_audit_log','community_memberships','pautas','pauta_memberships','pauta_tasks','actions','participations','tasks','assignments','fixture_users','fixture_pautas','fixture_actions']);
 export function compareSnapshots(before,after) {
   for(const snapshot of [before,after]) {
     if (!snapshot || Object.keys(snapshot).length !== fields.length || fields.some(f=>!Object.hasOwn(snapshot,f)||!Number.isSafeInteger(snapshot[f])||snapshot[f]<0)) throw new Error('COMUN_R1_CLEANUP_SNAPSHOT_INVALID');
