@@ -1,0 +1,28 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {mkdtempSync,writeFileSync,mkdirSync,symlinkSync,rmSync} from 'node:fs';import {join} from 'node:path';import {tmpdir} from 'node:os';import {LIMITS,inventory,assess} from './free-budget.mjs';
+const sha='a'.repeat(40);
+const base=()=>({sha,inventory:{workerBytes:1024,assets:12,assetBytes:1024},measurements:{source:'cloudflare-runtime',sha,evidenceId:'synthetic-example',samples:100,resourceErrors:0,cpuMsMax:5,subrequestsMax:20,memoryBytesMax:20*1024**2,startupMs:200},account:{source:'cloudflare-account',evidenceId:'synthetic-example',workersPlan:'free',requestsDay:10000,r2GBMonth:2,r2A:100,r2B:100,imagesUnique:100},forecast:{requestsDay:20000,r2GBMonth:1,r2A:1000,r2B:10000,imagesUnique:1000},parity:{map:'PASS',cache:'PASS',image:'PASS',seo:'PASS'}});
+test('complete synthetic example within margin',()=>assert.equal(assess(base()).verdict,'CANDIDATE_WITHIN_SAMPLED_BUDGET'));
+test('unknown account cannot pass',()=>{const b=base();delete b.account;assert.equal(assess(b).verdict,'PENDING')});
+test('unknown plan cannot pass',()=>{const b=base();b.account.workersPlan='unknown';assert.equal(assess(b).verdict,'PENDING')});
+test('local wall time not provider CPU',()=>{const b=base();b.measurements.source='local-wall';assert.equal(assess(b).verdict,'PENDING')});
+test('other SHA refused as evidence',()=>{const b=base();b.measurements.sha='b'.repeat(40);assert.equal(assess(b).verdict,'PENDING')});
+test('zero samples not pass',()=>{const b=base();b.measurements.samples=0;assert.equal(assess(b).verdict,'PENDING')});
+test('resource error is no go',()=>{const b=base();b.measurements.resourceErrors=1;assert.equal(assess(b).verdict,'NO_GO')});
+test('CPU excess no go',()=>{const b=base();b.measurements.cpuMsMax=10.1;assert.equal(assess(b).verdict,'NO_GO')});
+test('CPU margin warning',()=>{const b=base();b.measurements.cpuMsMax=9;assert.equal(assess(b).verdict,'REVIEW_MARGIN')});
+test('shared account requests included',()=>{const b=base();b.account.requestsDay=85000;assert.equal(assess(b).verdict,'NO_GO')});
+test('R2 cost forecast no go',()=>{const b=base();b.forecast.r2GBMonth=9;assert.equal(assess(b).verdict,'NO_GO')});
+test('image limit included',()=>{const b=base();b.forecast.imagesUnique=5000;assert.equal(assess(b).verdict,'NO_GO')});
+test('new bundle limit 64MiB, not old compressed limit',()=>{const b=base();b.inventory.workerBytes=LIMITS.workerBytes;assert.equal(assess(b).verdict,'CANDIDATE_WITHIN_SAMPLED_BUDGET');b.inventory.workerBytes++;assert.equal(assess(b).verdict,'NO_GO')});
+test('asset oversize no go',()=>{const b=base();b.inventory.assetBytes=LIMITS.assetBytes+1;assert.equal(assess(b).verdict,'NO_GO')});
+test('asset count cap',()=>{const b=base();b.inventory.assets=20001;assert.equal(assess(b).verdict,'NO_GO')});
+test('missing measurement not zero',()=>{const b=base();delete b.measurements.memoryBytesMax;assert.equal(assess(b).verdict,'PENDING')});
+test('invalid numeric not accepted',()=>{const b=base();b.measurements.cpuMsMax='0';assert.equal(assess(b).verdict,'PENDING')});
+test('missing cache parity pending',()=>{const b=base();delete b.parity.cache;assert.equal(assess(b).verdict,'PENDING')});
+test('failed image parity no go',()=>{const b=base();b.parity.image='FAIL';assert.equal(assess(b).verdict,'NO_GO')});
+test('full SHA required',()=>assert.throws(()=>assess({sha:'abc'}),/SHA_REQUIRED/));
+function withDir(fn){const d=mkdtempSync(join(tmpdir(),'r1-budget-'));try{fn(d)}finally{rmSync(d,{recursive:true,force:true})}}
+test('inventory bytes and hash reproducible',()=>withDir(d=>{mkdirSync(join(d,'sub'));writeFileSync(join(d,'a'),'abc');writeFileSync(join(d,'sub','b'),'xy');const r=inventory(d);assert.equal(r.count,2);assert.equal(r.bytes,5);assert.equal(r.maxBytes,3);assert.equal(r.manifestSha256,inventory(d).manifestSha256);writeFileSync(join(d,'a'),'xyz');assert.notEqual(r.manifestSha256,inventory(d).manifestSha256)}));
+test('symlink refused',()=>withDir(d=>{writeFileSync(join(d,'a'),'x');symlinkSync(join(d,'a'),join(d,'b'));assert.throws(()=>inventory(d),/SYMLINK_REFUSED/)}));
+test('empty inventory refused',()=>withDir(d=>assert.throws(()=>inventory(d),/EMPTY_DIRECTORY/)));
+test('env file refused',()=>withDir(d=>{writeFileSync(join(d,'.env.local'),'synthetic');assert.throws(()=>inventory(d),/SENSITIVE_FILENAME/)}));
