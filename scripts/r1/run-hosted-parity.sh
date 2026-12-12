@@ -1,8 +1,12 @@
 #!/bin/bash
 set -euo pipefail
+set +x
 umask 077
 
 test "${GITHUB_ACTIONS:-}" = true
+test "${GITHUB_EVENT_NAME:-}" = workflow_dispatch
+test "${GITHUB_REPOSITORY:-}" = alexandrevrabandonada-oss/comunvrabandonada
+test "${GITHUB_REF:-}" = refs/heads/comun-r1-lab-20261212
 test "${COMUN_R1_DISPOSABLE:-}" = 1
 test "${COMUN_R1_STACK_BACKEND:-}" = docker
 test "$(docker context inspect --format '{{.Endpoints.docker.Host}}')" = unix:///var/run/docker.sock
@@ -12,6 +16,7 @@ done
 
 repo=$(pwd -P)
 sha=$(git rev-parse HEAD)
+test "$sha" = "${GITHUB_SHA:-}"
 lab=$(mktemp -d "$RUNNER_TEMP/comun-r1-XXXXXXXX")
 project=COMUM_VR_ABANDONADA
 db="supabase_db_$project"
@@ -42,6 +47,12 @@ node node_modules/@playwright/test/cli.js install --with-deps chromium
 stack_owned=1
 if ! supabase start > "$lab/start.private.log" 2>&1; then echo COMUN_R1_SUPABASE_START_FAILED; exit 1; fi
 node scripts/r1/service-readiness.mjs
+# The legacy Next helper preserves inherited values but does not create this URL.
+# Resolve it from the verified local stack; never use or print a remote DSN.
+# Assignment is separate from export so a failed resolver stops the job.
+COMUN_COLLECTIVE_ACTIONS_DATABASE_URL="$(node --input-type=module -e 'import {readR1Stack} from "./scripts/r1/stack-context.mjs"; process.stdout.write(readR1Stack(process.env).status.DB_URL)')"
+test -n "$COMUN_COLLECTIVE_ACTIONS_DATABASE_URL"
+export COMUN_COLLECTIVE_ACTIONS_DATABASE_URL
 
 snapshot() {
   test "$(docker container inspect --format '{{.Name}}' "$db")" = "/$db"

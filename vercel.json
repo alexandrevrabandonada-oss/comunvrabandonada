@@ -1,4 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "ignoreCommand": "node scripts/ci/vercel-ignore-build.mjs"
+  "ignoreCommand": "if [ \"$VERCEL_ENV\" = \"preview\" ] && [ \"$VERCEL_GIT_COMMIT_REF\" = \"comun-r1-lab-20261212\" ]; then exit 0; fi; node scripts/ci/vercel-ignore-build.mjs",
+  "git": {
+    "deploymentEnabled": {
+      "comun-r1-lab-20261212": false
+    }
+  }
 }

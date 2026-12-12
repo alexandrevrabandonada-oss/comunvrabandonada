@@ -28,6 +28,9 @@ try {
   tmp=mkdtempSync(join(tmpdir(),'comun-r1-auth-'));
   const reportPath=join(tmp,'report.json');
   const env={...r1TestEnvironment(stack),COMUN_R1_REPORT_PATH:reportPath};
+  // The established fixture helper uses the pinned CLI directly in GitHub Actions.
+  // Retain only this literal CI marker, not the runner token or other CI variables.
+  if (process.env.GITHUB_ACTIONS === 'true') env.GITHUB_ACTIONS='true';
   const res=spawnSync(process.execPath,['node_modules/@playwright/test/cli.js','test','-c','playwright.r1-auth.config.ts','--grep','@p2-authenticated'],{env,stdio:['ignore','ignore','ignore'],timeout:360000});
   if(res.status!==0) stop(res.error?.code==='ETIMEDOUT'?'TEST_TIMEOUT':'PLAYWRIGHT_FAILED');
   if(!existsSync(reportPath)) stop('REPORT_MISSING');
