@@ -64,11 +64,13 @@ overall=0
 for runtime in next workerd; do
   target="$lab/$runtime"
   helper="$target/scripts/comun-local-env.mjs"
+  unset COMUN_R1_WORKERD_LOCAL
   if [[ $runtime = next ]]; then
     build=(npm run build)
     launch=(node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3017)
     artifact=.next/BUILD_ID
   else
+    export COMUN_R1_WORKERD_LOCAL=1
     (cd "$target" && node scripts/copy-maplibre-worker.mjs)
     build=(npm run build:vinext)
     launch=(node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 3017 --strictPort)

@@ -205,6 +205,7 @@ test("@p2-authenticated Minha participação: provenance, next action, release a
 
     await page.goto("/comun/conta");
     await page.getByRole("button", { name: "Sair", exact: true }).click();
+    await expect(page).toHaveURL(/\/comun\/entrar(?:\?|$)/);
     await page.goto(target);
     await expect(page).toHaveURL(/\/comun\/entrar\?/);
     await expect(page.getByText(followedTitle)).toHaveCount(0);
