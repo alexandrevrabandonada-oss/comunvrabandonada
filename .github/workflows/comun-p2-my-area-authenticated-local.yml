@@ -1,4 +1,4 @@
-name: COMUN R1 authenticated parity laboratory
+name: COMUN R1 focal workerd and private storage laboratory
 
 on: workflow_dispatch
 
@@ -42,6 +42,6 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: 2.113.0
-      - name: Execute Next and workerd in order against local disposable data
+      - name: Prove workerd map and PWA plus private storage on disposable data
         shell: bash
-        run: bash scripts/r1/run-hosted-parity.sh
+        run: bash scripts/r1/run-hosted-focal.sh
