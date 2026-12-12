@@ -1,34 +1,19 @@
-name: COMUN P2 authenticated My Area disposable rehearsal
+name: COMUN R1 authenticated parity laboratory
 
-on:
-  pull_request:
-    branches: [main]
-    paths:
-      - "tests/comun-community-experience/my-area-private.spec.ts"
-      - "tests/comun-community-experience/global-setup.mjs"
-      - "tests/comun-community-experience/global-teardown.mjs"
-      - "playwright.comun-community-experience.config.ts"
-      - "app/comun/minha-participacao/**"
-      - "lib/comun-my-area*"
-      - "lib/personal-center.ts"
-      - "lib/collective-actions.ts"
-      - ".github/workflows/comun-p2-my-area-authenticated-local.yml"
-  workflow_dispatch:
+on: workflow_dispatch
 
 permissions:
   contents: read
 
-concurrency:
-  group: comun-p2-authenticated-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  disposable-journey:
-    name: P2 / mobile + desktop Auth, task origin and revocation
+  parity:
+    if: github.ref_type == 'branch' && github.ref_name != github.event.repository.default_branch
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 45
     env:
-      ALLOW_LOCAL_TESTS: "true"
+      COMUN_R1_DISPOSABLE: '1'
+      COMUN_R1_STACK_BACKEND: docker
+      ALLOW_LOCAL_TESTS: 'true'
       VERCEL_ENV: development
       COMUN_BASE_URL: http://127.0.0.1:3017
       NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3017
@@ -37,53 +22,21 @@ jobs:
       COMUN_TERRITORY_PROFILE_ENABLED: disabled
       COMMUNITY_REGISTRATION_MODE: closed
       COMUN_COLLECTIVE_ACTIONS_PREVIEW_FIXTURES: disabled
+      DO_NOT_TRACK: '1'
+      SUPABASE_DISABLE_TELEMETRY: '1'
+      NEXT_TELEMETRY_DISABLED: '1'
+      WRANGLER_SEND_METRICS: 'false'
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
-          node-version: 22.18.0
-          cache: npm
+          node-version: 24.22.1
       - uses: supabase/setup-cli@v1
         with:
           version: 2.113.0
-      - name: Verify disconnected disposable-only environment
+      - name: Execute Next and workerd in order against local disposable data
         shell: bash
-        run: |
-          set -euo pipefail
-          test -z "${SUPABASE_ACCESS_TOKEN:-}"
-          test -z "${SUPABASE_PROJECT_REF:-}"
-          test -z "${SUPABASE_DB_URL:-}"
-          test -z "${SUPABASE_SERVICE_ROLE_KEY:-}"
-          test -z "${COMUN_COLLECTIVE_ACTIONS_DATABASE_URL:-}"
-          test -z "${NEXT_PUBLIC_SUPABASE_URL:-}"
-          echo "COMUN_P2_DISPOSABLE_ONLY"
-      - run: npm ci --ignore-scripts
-      - name: Start, reset and test against Supabase loopback only
-        shell: bash
-        run: |
-          set -euo pipefail
-          cleanup() { supabase stop --no-backup >/dev/null 2>&1 || true; }
-          trap cleanup EXIT
-          supabase start
-          supabase db reset --local --yes
-          status_file="$(mktemp)"
-          chmod 600 "$status_file"
-          trap 'rm -f "$status_file"; cleanup' EXIT
-          supabase status -o env > "$status_file"
-          export NEXT_PUBLIC_SUPABASE_URL="$(sed -n 's/^API_URL="\(.*\)"$/\1/p' "$status_file")"
-          export NEXT_PUBLIC_SUPABASE_ANON_KEY="$(sed -n 's/^ANON_KEY="\(.*\)"$/\1/p' "$status_file")"
-          export SUPABASE_SERVICE_ROLE_KEY="$(sed -n 's/^SERVICE_ROLE_KEY="\(.*\)"$/\1/p' "$status_file")"
-          export COMUN_COLLECTIVE_ACTIONS_DATABASE_URL="$(sed -n 's/^DB_URL="\(.*\)"$/\1/p' "$status_file")"
-          test -n "$NEXT_PUBLIC_SUPABASE_ANON_KEY"
-          test -n "$SUPABASE_SERVICE_ROLE_KEY"
-          [[ "$NEXT_PUBLIC_SUPABASE_URL" =~ ^https?://(localhost|127\.0\.0\.1):[0-9]+/?$ ]]
-          [[ "$COMUN_COLLECTIVE_ACTIONS_DATABASE_URL" =~ ^postgres(ql)?://[^@]+@(localhost|127\.0\.0\.1):[0-9]+/postgres ]]
-          npx playwright install --with-deps chromium >/dev/null
-          node scripts/comun-local-env.mjs run npx playwright test \
-            -c playwright.comun-community-experience.config.ts \
-            tests/comun-community-experience/my-area-private.spec.ts \
-            --project=390x844 --project=1366x768 \
-            --grep @p2-authenticated
-          echo "COMUN_P2_AUTHENTICATED_MY_AREA_LOCAL_GREEN"
+        run: bash scripts/r1/run-hosted-parity.sh
