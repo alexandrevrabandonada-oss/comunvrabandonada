@@ -68,6 +68,39 @@ describe("essential power interruption observatory", () => {
     expect(last.page.nextCursor).toBeNull();
   });
 
+  it("matches every filtered month against the complete unfiltered pagination", () => {
+    const summary = getPowerInterruptionSummaryDto();
+    const allIds = new Set<string>();
+    const idsByCompetence = new Map<string, string[]>();
+    for (let start = 0; start < summary.recordCount; start += 100) {
+      const page = getPowerInterruptionRecordsPage({
+        limit: "100",
+        ...(start ? { cursor: `v1.${start}` } : {}),
+      });
+      for (const record of page.observations) {
+        allIds.add(record.id);
+        const ids = idsByCompetence.get(record.competence) ?? [];
+        ids.push(record.id);
+        idsByCompetence.set(record.competence, ids);
+      }
+    }
+    expect(allIds.size).toBe(summary.recordCount);
+
+    for (const { competence, recordCount } of summary.countsByMonth) {
+      const actualIds: string[] = [];
+      for (let start = 0; start < recordCount; start += 100) {
+        const page = getPowerInterruptionRecordsPage({
+          month: competence,
+          limit: "100",
+          ...(start ? { cursor: `v1.${start}` } : {}),
+        });
+        actualIds.push(...page.observations.map((record) => record.id));
+      }
+      expect(actualIds).toEqual(idsByCompetence.get(competence) ?? []);
+      expect(actualIds).toHaveLength(recordCount);
+    }
+  });
+
   it("keeps summary and initial record payloads bounded", () => {
     const bytes = powerInterruptionPublicPayloadBytes();
     expect(bytes.summary).toBeLessThan(20_000);
