@@ -120,12 +120,15 @@ function distinctSourceValues(values: Iterable<string | null>) {
   );
 }
 
-const sortedRecords = [...COMUN_POWER_INTERRUPTION_ANEEL_SNAPSHOT.records].sort(
-  (left, right) => {
-    const byDate = timestamp(right.DatInicioInterrupcao) - timestamp(left.DatInicioInterrupcao);
-    return byDate || right.interruptionKey.localeCompare(left.interruptionKey);
-  },
-);
+// Parse each timestamp once per cold start; the comparator keeps the
+// original chronological order and interruption-key tie-breaker.
+const sortedRecords = COMUN_POWER_INTERRUPTION_ANEEL_SNAPSHOT.records
+  .map((record) => ({ record, startedAt: timestamp(record.DatInicioInterrupcao) }))
+  .sort((left, right) => {
+    const byDate = right.startedAt - left.startedAt;
+    return byDate || right.record.interruptionKey.localeCompare(left.record.interruptionKey);
+  })
+  .map(({ record }) => record);
 
 const positionByInterruptionKey = new Map(
   sortedRecords.map((record, index) => [record.interruptionKey, index]),
@@ -248,12 +251,15 @@ const materializedSource = COMUN_POWER_INTERRUPTION_ANEEL_SOURCE_MANIFEST.source
 );
 if (!materializedSource) throw new Error("missing_aneel_materialized_source");
 
+const countsByCompetence = new Map<string, number>();
+for (const record of sortedRecords) {
+  const competence = `${record.AnoCompetencia}-${String(record.MesCompetencia).padStart(2, "0")}`;
+  countsByCompetence.set(competence, (countsByCompetence.get(competence) ?? 0) + 1);
+}
 const countsByMonth = COMUN_POWER_INTERRUPTION_ANEEL_SNAPSHOT.reportedCompetencePeriods.map(
   (competence) => ({
     competence,
-    recordCount: sortedRecords.filter(
-      (record) => `${record.AnoCompetencia}-${String(record.MesCompetencia).padStart(2, "0")}` === competence,
-    ).length,
+    recordCount: countsByCompetence.get(competence) ?? 0,
   }),
 );
 
@@ -307,7 +313,10 @@ export function getPowerInterruptionFilterValues() {
 
 export function getPowerInterruptionRecordsPage(queryInput: RawQuery = {}): PowerInterruptionRecordsPage {
   const query = parsePowerInterruptionQuery(queryInput);
-  const matching = sortedRecords.filter((record) => matches(record, query));
+  const hasFilters = query.month || query.set || query.origin || query.type || query.cause;
+  const matching = hasFilters
+    ? sortedRecords.filter((record) => matches(record, query))
+    : sortedRecords;
   const start = query.cursor === null ? 0 : Number(query.cursor.slice(3));
   if (query.cursor !== null && start >= matching.length) {
     throw new PowerInterruptionQueryError("invalid_cursor");
